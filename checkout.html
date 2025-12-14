@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Pokemon Cards Store</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        .checkout-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+
+        .checkout-main {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .checkout-sidebar {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .section-title {
+            color: var(--dark-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+            font-size: 1.3rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .delivery-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .delivery-option {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .delivery-option:hover {
+            border-color: var(--primary-color);
+            background: #f8f9fa;
+        }
+
+        .delivery-option.selected {
+            border-color: var(--primary-color);
+            background: #e3f2fd;
+        }
+
+        .delivery-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .delivery-info {
+            flex: 1;
+        }
+
+        .delivery-name {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.3rem;
+        }
+
+        .delivery-desc {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .delivery-price {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .order-summary {
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #666;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .summary-total {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--dark-color);
+        }
+
+        .summary-total .summary-label {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+
+        .summary-total .summary-value {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .cart-items-preview {
+            margin-bottom: 1.5rem;
+        }
+
+        .cart-item-mini {
+            display: flex;
+            gap: 1rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .cart-item-mini:last-child {
+            border-bottom: none;
+        }
+
+        .item-mini-image {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .item-mini-image img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        .item-mini-details {
+            flex: 1;
+        }
+
+        .item-mini-name {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.3rem;
+            font-size: 0.9rem;
+        }
+
+        .item-mini-qty {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .item-mini-price {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .btn-place-order {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-place-order:hover {
+            background: #229954;
+        }
+
+        .btn-place-order:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .btn-back {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: var(--secondary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-back:hover {
+            text-decoration: underline;
+        }
+
+        .required {
+            color: var(--danger-color);
+        }
+
+        @media (max-width: 968px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-sidebar {
+                position: static;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>⚡ PokéCards Store</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">Store</a></li>
+                        <li><a href="cart.html">Cart (<span id="cart-count">0</span>)</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Checkout Content -->
+    <div class="checkout-container">
+        <div class="checkout-main">
+            <a href="cart.html" class="btn-back">← Back to Cart</a>
+            
+            <h2 class="section-title">Checkout</h2>
+
+            <form id="checkout-form">
+                <!-- Customer Information -->
+                <div class="form-section">
+                    <h3>Contact Information</h3>
+                    <div class="form-group">
+                        <label for="customer-name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="customer-name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customer-email">Email <span class="required">*</span></label>
+                            <input type="email" id="customer-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-phone">Phone Number <span class="required">*</span></label>
+                            <input type="tel" id="customer-phone" pattern="[0-9]{10}" placeholder="10 digit number" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Address -->
+                <div class="form-section">
+                    <h3>Shipping Address</h3>
+                    <div class="form-group">
+                        <label for="address-line1">Address Line 1 <span class="required">*</span></label>
+                        <input type="text" id="address-line1" placeholder="House/Flat No., Building Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="address-line2">Address Line 2</label>
+                        <input type="text" id="address-line2" placeholder="Street, Area">
+                    </div>
+                    <div class="form-group">
+                        <label for="address-landmark">Landmark</label>
+                        <input type="text" id="address-landmark" placeholder="Near...">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="address-pincode">Pincode <span class="required">*</span></label>
+                            <input type="text" id="address-pincode" pattern="[0-9]{6}" placeholder="6 digit pincode" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="address-city">City <span class="required">*</span></label>
+                            <input type="text" id="address-city" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="address-state">State <span class="required">*</span></label>
+                        <select id="address-state" required>
+                            <option value="">Select State</option>
+                            <option value="Andhra Pradesh">Andhra Pradesh</option>
+                            <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                            <option value="Assam">Assam</option>
+                            <option value="Bihar">Bihar</option>
+                            <option value="Chhattisgarh">Chhattisgarh</option>
+                            <option value="Goa">Goa</option>
+                            <option value="Gujarat">Gujarat</option>
+                            <option value="Haryana">Haryana</option>
+                            <option value="Himachal Pradesh">Himachal Pradesh</option>
+                            <option value="Jharkhand">Jharkhand</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Kerala">Kerala</option>
+                            <option value="Madhya Pradesh">Madhya Pradesh</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Manipur">Manipur</option>
+                            <option value="Meghalaya">Meghalaya</option>
+                            <option value="Mizoram">Mizoram</option>
+                            <option value="Nagaland">Nagaland</option>
+                            <option value="Odisha">Odisha</option>
+                            <option value="Punjab">Punjab</option>
+                            <option value="Rajasthan">Rajasthan</option>
+                            <option value="Sikkim">Sikkim</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Telangana">Telangana</option>
+                            <option value="Tripura">Tripura</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                            <option value="Uttarakhand">Uttarakhand</option>
+                            <option value="West Bengal">West Bengal</option>
+                            <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                            <option value="Chandigarh">Chandigarh</option>
+                            <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                            <option value="Ladakh">Ladakh</option>
+                            <option value="Lakshadweep">Lakshadweep</option>
+                            <option value="Puducherry">Puducherry</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Delivery Options -->
+                <div class="form-section">
+                    <h3>Delivery Options</h3>
+                    <div class="delivery-options">
+                        <label class="delivery-option selected" onclick="selectDelivery('regular')">
+                            <input type="radio" name="delivery" value="regular" checked>
+                            <div class="delivery-info">
+                                <div class="delivery-name">Regular Delivery</div>
+                                <div class="delivery-desc">Delivery in 5-7 business days</div>
+                            </div>
+                            <div class="delivery-price">₹100</div>
+                        </label>
+                        <label class="delivery-option" onclick="selectDelivery('premium')">
+                            <input type="radio" name="delivery" value="premium">
+                            <div class="delivery-info">
+                                <div class="delivery-name">Premium Delivery</div>
+                                <div class="delivery-desc">Fast delivery in 2-3 business days</div>
+                            </div>
+                            <div class="delivery-price">₹200</div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <div class="checkout-sidebar">
+            <h3 class="section-title">Order Summary</h3>
+            
+            <div class="cart-items-preview" id="cart-items-preview">
+                <!-- Cart items will be loaded here -->
+            </div>
+
+            <div class="order-summary">
+                <div class="summary-item">
+                    <span class="summary-label">Subtotal:</span>
+                    <span class="summary-value" id="summary-subtotal">₹0.00</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Tax (18% GST):</span>
+                    <span class="summary-value" id="summary-tax">₹0.00</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Delivery Charges:</span>
+                    <span class="summary-value" id="summary-delivery">₹100.00</span>
+                </div>
+                <div class="summary-item summary-total">
+                    <span class="summary-label">Total:</span>
+                    <span class="summary-value" id="summary-total">₹0.00</span>
+                </div>
+            </div>
+
+            <button class="btn-place-order" onclick="placeOrder()">
+                Place Order & Pay
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 PokéCards Store. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="js/api-config.js"></script>
+    <script src="js/razorpay-config.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/checkout.js"></script>
+    <script src="js/enhancements.js"></script>
+</body>
+</html>
