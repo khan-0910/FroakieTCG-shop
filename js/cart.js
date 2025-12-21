@@ -4,6 +4,7 @@ import axios from 'axios';
 const Cart = () => {
   const [cartItems, setCartItems] = useState([]);
   const [subtotal, setSubtotal] = useState(0);
+  const [gst, setGst] = useState(0);  // GST state added
   const [total, setTotal] = useState(0);
 
   useEffect(() => {
@@ -22,16 +23,19 @@ const Cart = () => {
 
   const calculateTotals = (items) => {
     const sub = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const gstAmount = sub * 0.18;  // 18% GST calculation
     setSubtotal(sub);
-    setTotal(sub);  // No GST: total = subtotal
+    setGst(gstAmount);
+    setTotal(sub + gstAmount);  // Total includes GST
   };
 
   const handlePurchase = async () => {
     try {
-      await axios.post('/api/purchases', { items: cartItems, total });
+      await axios.post('/api/purchases', { items: cartItems, subtotal, gst, total });  // Included GST in payload
       alert('Purchase successful!');
       setCartItems([]);
       setSubtotal(0);
+      setGst(0);
       setTotal(0);
     } catch (error) {
       console.error('Purchase failed:', error);
@@ -48,7 +52,8 @@ const Cart = () => {
       ))}
       <div className="totals">
         <p>Subtotal: ${subtotal.toFixed(2)}</p>
-        <p>Total: ${total.toFixed(2)}</p>  {/* Removed GST display */}
+        <p>GST (18%): ${gst.toFixed(2)}</p>  // GST display added
+        <p>Total: ${total.toFixed(2)}</p>
       </div>
       <button onClick={handlePurchase}>Purchase</button>
     </div>
